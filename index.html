@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121212">
+  <title>Дневник благодарности</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1B1B1B;
+      --surface-hover: #242424;
+      --border: #2C2A27;
+      --text: #EAE4DC;
+      --text-muted: #8E877E;
+      --accent: #D99B52;
+      --accent-dark: #2B2115;
+      --danger: #B85C52;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+      padding-bottom: 60px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-top: 4px;
+    }
+
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-dark);
+      border: 1px solid rgba(217, 155, 82, 0.25);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .prompt-title {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reset-tpl {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 12px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--accent);
+      color: #14110D;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .primary-btn:active {
+      opacity: 0.85;
+    }
+
+    .settings-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-group {
+      margin-bottom: 16px;
+    }
+
+    .settings-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="time"] {
+      background: #161616;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      color-scheme: dark;
+    }
+
+    .secondary-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+
+    .secondary-btn:active {
+      border-color: var(--accent);
+    }
+
+    .feed-title {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .delete-btn:active {
+      color: var(--danger);
+    }
+
+    .entry-text {
+      white-space: pre-wrap;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 24px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #28241E;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="streak-badge" id="streakBadge">🔥 0 дней</div>
+    <button class="icon-btn" id="toggleSettingsBtn">Напоминание и бэкап</button>
+  </header>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-group">
+      <span class="settings-label">Ежедневное напоминание в Календарь</span>
+      <div class="row">
+        <input type="time" id="reminderTime" value="22:30">
+        <button class="secondary-btn" id="downloadIcsBtn">Добавить в Календарь</button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <span class="settings-label">Резервная копия записей (локально в файл)</span>
+      <div class="row">
+        <button class="secondary-btn" id="exportTxtBtn">Скачать .txt</button>
+        <button class="secondary-btn" id="exportJsonBtn">Бэкап .json</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="prompt-title">
+      <span>За что я благодарен сегодня:</span>
+      <button class="reset-tpl" id="resetTplBtn">Сбросить шаблон</button>
+    </div>
+    <textarea id="entryInput"></textarea>
+    <button class="primary-btn" id="saveBtn">Сохранить запись</button>
+  </div>
+
+  <div class="feed-title">
+    <span>История записей</span>
+    <span id="totalCount">0</span>
+  </div>
+  <div id="entriesList"></div>
+
+  <div class="toast" id="toast">Сохранено</div>
+
+  <script>
+    const STORAGE_KEY = 'gratitude_entries_v1';
+    const TEMPLATE = "1. \n2. \n3. ";
+
+    const entryInput = document.getElementById('entryInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const resetTplBtn = document.getElementById('resetTplBtn');
+    const entriesList = document.getElementById('entriesList');
+    const streakBadge = document.getElementById('streakBadge');
+    const totalCount = document.getElementById('totalCount');
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const reminderTimeInput = document.getElementById('reminderTime');
+    const downloadIcsBtn = document.getElementById('downloadIcsBtn');
+    const exportTxtBtn = document.getElementById('exportTxtBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getEntries() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function getDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function calculateStreak(entries) {
+      if (!entries.length) return 0;
+      const uniqueDays = [...new Set(entries.map(e => e.dateKey))].sort().reverse();
+      const todayKey = getDateKey(new Date());
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayKey = getDateKey(yesterday);
+
+      if (uniqueDays[0] !== todayKey && uniqueDays[0] !== yesterdayKey) {
+        return 0;
+      }
+
+      let streak = 1;
+      let currentDate = new Date(uniqueDays[0] + 'T00:00:00');
+
+      for (let i = 1; i < uniqueDays.length; i++) {
+        currentDate.setDate(currentDate.getDate() - 1);
+        const expectedKey = getDateKey(currentDate);
+        if (uniqueDays[i] === expectedKey) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function formatStreakWord(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} день`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} дня`;
+      return `${n} дней`;
+    }
+
+    function formatDisplayDate(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function render() {
+      const entries = getEntries();
+      const streak = calculateStreak(entries);
+      streakBadge.textContent = `🔥 ${formatStreakWord(streak)}`;
+      totalCount.textContent = entries.length;
+
+      if (!entries.length) {
+        entriesList.innerHTML = '<div class="empty-state">Записей пока нет. Напиши первую благодарность выше.</div>';
+        return;
+      }
+
+      entriesList.innerHTML = entries.map(item => `
+        <div class="entry">
+          <div class="entry-header">
+            <span>${formatDisplayDate(item.createdAt)}</span>
+            <button class="delete-btn" onclick="deleteEntry('${item.id}')" title="Удалить">✕</button>
+          </div>
+          <div class="entry-text">${escapeHtml(item.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.deleteEntry = function(id) {
+      if (!confirm('Удалить эту запись?')) return;
+      const updated = getEntries().filter(e => e.id !== id);
+      saveEntries(updated);
+      render();
+      showToast('Запись удалена');
+    };
+
+    function resetTemplate() {
+      entryInput.value = TEMPLATE;
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const text = entryInput.value.trim();
+      if (!text || text === "1.\n2.\n3." || text === "1. \n2. \n3.") {
+        showToast('Напиши хотя бы один пункт');
+        return;
+      }
+      const now = new Date();
+      const newEntry = {
+        id: String(Date.now()),
+        dateKey: getDateKey(now),
+        createdAt: now.toISOString(),
+        text: text
+      };
+      const entries = getEntries();
+      entries.unshift(newEntry);
+      saveEntries(entries);
+      resetTemplate();
+      render();
+      showToast('Запись сохранена');
+    });
+
+    resetTplBtn.addEventListener('click', () => {
+      resetTemplate();
+      entryInput.focus();
+    });
+
+    toggleSettingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.toggle('open');
+    });
+
+    downloadIcsBtn.addEventListener('click', () => {
+      const timeVal = reminderTimeInput.value || '22:30';
+      const [hh, mm] = timeVal.split(':');
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const dtStart = `${y}${m}${d}T${hh}${mm}00`;
+      const appUrl = window.location.href;
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Gratitude Journal//RU',
+        'BEGIN:VEVENT',
+        `UID:gratitude-${Date.now()}@local`,
+        `DTSTAMP:${dtStart}`,
+        `DTSTART:${dtStart}`,
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Дневник благодарности',
+        `DESCRIPTION:Запиши 3 пункта благодарности за сегодня: ${appUrl}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Время записать благодарность за день',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'gratitude-reminder.ics';
+      link.click();
+      showToast('Открой скачанный файл в Календаре');
+    });
+
+    exportTxtBtn.addEventListener('click', () => {
+      const entries = getEntries();
+      if (!entries.length) return showToast('Нет записей для экспорта');
+      const content = entries.map(e => `=== ${formatDisplayDate(e.createdAt)} ===\n${e.text}\n`).join('\n');
+      downloadFile(content, 'gratitude-diary.txt', 'text/plain;charset=utf-8');
+    });
+
+    exportJsonBtn.addEventListener('click', () => {
+      const entries = getEntries();
+      if (!entries.length) return showToast('Нет записей для бэкапа');
+      downloadFile(JSON.stringify(entries, null, 2), 'gratitude-backup.json', 'application/json');
+    });
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    resetTemplate();
+    render();
+  </script>
+</body>
+</html>
